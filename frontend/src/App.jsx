@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import Bento from "./Bento";
+// animated components from https://reactbits.dev (licence in components/reactbits)
+import Aurora from "./components/reactbits/Aurora";
+import BlurText from "./components/reactbits/BlurText";
+import ClickSpark from "./components/reactbits/ClickSpark";
+import ShinyText from "./components/reactbits/ShinyText";
+import SpotlightCard from "./components/reactbits/SpotlightCard";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const SAMPLE = "https://youtu.be/aircAruvnKk";
@@ -47,6 +52,37 @@ function Icon({ name }) {
 const Brand = () => (
   <p className="brand"><span className="mark"><Icon name="play" /></span>Lecture Study Assistant</p>
 );
+
+const FEATURES = [
+  ["clock", "Answers you can check", "Citations open the video at the moment the point is made."],
+  ["globe", "Ask the way you talk", "English, Hindi or Hinglish. Follow-up questions work too."],
+  ["shield", "Honest about gaps", "If the lecture does not cover it, you are told so."],
+];
+
+function Preview() {
+  const layers = [[40, 80, 120, 160, 200], [70, 120, 170], [70, 120, 170], [95, 145]];
+  return (
+    <figure className="preview" aria-label="Example of an answer with a timestamp">
+      <div className="window"><i /><i /><i /><span>Example</span></div>
+      <div className="preview-body">
+        <div className="preview-video">
+          <svg viewBox="0 0 320 240" aria-hidden="true">
+            {layers.slice(1).map((layer, l) => layers[l].flatMap((a) => layer.map((b) => (
+              <line key={`${l}-${a}-${b}`} x1={40 + l * 80} y1={a} x2={120 + l * 80} y2={b} />
+            ))))}
+            {layers.map((layer, l) => layer.map((y) => <circle key={`${l}-${y}`} cx={40 + l * 80} cy={y} r="7" />))}
+          </svg>
+          <div className="scrub"><i /><b>17:37</b></div>
+        </div>
+        <div className="preview-chat">
+          <p className="question">What is ReLU?</p>
+          <p>ReLU stands for rectified linear unit. It takes the maximum of zero and the input.<sup className="ref">1</sup></p>
+          <span className="stamp"><span><Icon name="play" /></span>17:37</span>
+        </div>
+      </div>
+    </figure>
+  );
+}
 
 /* Turns "[1, 5]" inside an answer into small buttons that jump to the cited moment. */
 function AnswerText({ answer, onPlay }) {
@@ -201,46 +237,71 @@ export default function App() {
   if (videos.length === 0) {
     const trySample = () => { setUrl(SAMPLE); load(SAMPLE); };
     return (
-      <div className="card landing">
+      <ClickSpark sparkColor="#f4ba6a" sparkSize={11} sparkRadius={22} style={{ height: "auto" }}>
+      <div className="aurora" aria-hidden="true">
+        <Aurora colorStops={["#7a3b1d", "#f4ba6a", "#c2553a"]} amplitude={0.9} blend={0.6} speed={0.6} />
+      </div>
+      <div className="landing">
         <header className="topbar">
           <Brand />
-          <button className="pillbtn" disabled={loading} onClick={trySample}>
-            Try the sample <span><Icon name="arrow" /></span>
-          </button>
+          <button className="chip" disabled={loading} onClick={trySample}>Try the sample</button>
         </header>
 
         <main className="hero">
-          <h1>Ask your lecture <em>anything.</em></h1>
-          <div className="entry">
-            <p className="lead">Paste a YouTube lecture and get clear answers, each linked to the
-              moment it was said.</p>
-            <form onSubmit={(e) => { e.preventDefault(); load(url, pasted); }}>
-              <div className="linkbox">
-                <input value={url} onChange={(e) => setUrl(e.target.value)} aria-label="YouTube link"
-                  placeholder="Paste a YouTube link" required />
-                <button className="pillbtn dark" disabled={loading}>
-                  {loading ? "Loading…" : "Start studying"} <span><Icon name="arrow" /></span>
-                </button>
-              </div>
-              <details>
-                <summary>Fetching failed? Paste the transcript</summary>
-                <textarea rows={5} value={pasted} onChange={(e) => setPasted(e.target.value)}
-                  aria-label="Transcript" placeholder={"0:05 First line of the transcript\n0:12 Next line"} />
-              </details>
-            </form>
-            {notice}
+          <p className="eyebrow"><i />
+            <ShinyText text="Grounded in the lecture, not the internet" color="#a59d91" shineColor="#fff3dd" speed={3} delay={1} />
+          </p>
+          <div className="headline" role="heading" aria-level="1">
+            <BlurText text="Ask your lecture" delay={110} className="line" />
+            <BlurText text="anything." animateBy="letters" delay={60} className="line accent" />
           </div>
+          <p className="lead">Paste a YouTube lecture and get clear answers, each linked to the
+            moment it was said.</p>
+          <form onSubmit={(e) => { e.preventDefault(); load(url, pasted); }}>
+            <div className="pill glow">
+              <Icon name="link" />
+              <input value={url} onChange={(e) => setUrl(e.target.value)} aria-label="YouTube link"
+                placeholder="Paste a YouTube link" required />
+              <button className="primary" disabled={loading}>
+                {loading ? "Loading…" : <>Start studying <Icon name="arrow" /></>}
+              </button>
+            </div>
+            <details>
+              <summary>Fetching failed? Paste the transcript</summary>
+              <textarea rows={6} value={pasted} onChange={(e) => setPasted(e.target.value)}
+                aria-label="Transcript" placeholder={"0:05 First line of the transcript\n0:12 Next line"} />
+            </details>
+          </form>
+          {notice}
+          {!loading && (
+            <button className="sample" onClick={trySample}>
+              Try a sample: how neural networks work <Icon name="arrow" />
+            </button>
+          )}
         </main>
 
-        <Bento />
+        <Preview />
+
+        <ul className="features">
+          {FEATURES.map(([icon, title, text]) => (
+            <li key={title}>
+              <SpotlightCard spotlightColor="#f4ba6a" intensity={0.16} borderGlow={0.8}>
+                <span className="badge"><Icon name={icon} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </SpotlightCard>
+            </li>
+          ))}
+        </ul>
         <footer>{privacy}</footer>
       </div>
+      </ClickSpark>
     );
   }
 
   const isSample = videos.length === 1 && videos[0] === "aircAruvnKk";
   return (
-    <div className="card workspace">
+    <div className="workspace">
       <header className="topbar">
         <Brand />
         <button className="chip" onClick={reset}><Icon name="plus" />New lecture</button>
