@@ -58,7 +58,7 @@ Each component has one job and can be tested on its own.
 
 ## 4. Behaviour
 
-**Rewriting.** The agent turns follow-ups into standalone questions. It also translates them into the transcript's language, because keyword search cannot match Hindi words to English text.
+**Rewriting.** Before search, follow-ups are turned into standalone questions using the last 3 questions and answers. The agent also translates them into the transcript's language, because keyword search cannot match Hindi words to English text.
 
 **Comparison questions.** For "compare lecture 2 and lecture 5", the agent searches each lecture separately and combines the evidence.
 

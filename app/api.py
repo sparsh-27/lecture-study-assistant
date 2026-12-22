@@ -8,12 +8,14 @@ from pydantic import BaseModel, Field
 
 from app.answering import answer_from_hits
 from app.config import settings
+from app.followup import standalone
 from app.indexing import index_video
 from app.limits import DailyLimiter
 from app.links import parse_link
 from app.llm import QuotaError
 from app.pinpoint import pinpoint
 from app.retrieval import retrieve
+from app.schemas import Turn
 from app.store import make_store
 from app.transcripts import TranscriptError, fetch_transcript, parse_pasted, playlist_video_ids
 
@@ -38,7 +40,7 @@ class IndexRequest(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     video_ids: list[str] = Field(min_length=1, max_length=10)
-    history: list[str] = Field(default_factory=list, max_length=6)
+    history: list[Turn] = Field(default_factory=list, max_length=3)
 
 
 class Feedback(BaseModel):
@@ -109,7 +111,10 @@ def job_status(job_id: str):
 
 
 def answer(store, body: AskRequest):
-    return answer_from_hits(body.question, retrieve(store, body.question, body.video_ids))
+    question, tokens = standalone(body.question, body.history)
+    result = answer_from_hits(question, retrieve(store, question, body.video_ids))
+    result.tokens += tokens
+    return result
 
 
 @app.post("/ask")

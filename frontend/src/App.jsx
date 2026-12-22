@@ -124,7 +124,8 @@ export default function App() {
     if (!q || asking) return;
     setAsking(true);
     setQuestion("");
-    const history = chat.filter((m) => m.a).slice(-3).map((m) => m.q);
+    const history = chat.filter((m) => m.a).slice(-3)
+      .map((m) => ({ question: m.q, answer: m.a.text.slice(0, 5000) }));
     const id = Date.now();
     setChat((c) => [...c, { id, q }]);
     const update = (change) => setChat((c) => c.map((m) => (m.id === id ? { ...m, ...change } : m)));

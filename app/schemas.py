@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Segment(BaseModel):
@@ -18,6 +18,11 @@ class Chunk(BaseModel):
 class Hit(BaseModel):
     chunk: Chunk
     score: float
+
+
+class Turn(BaseModel):
+    question: str = Field(max_length=500)
+    answer: str = Field(max_length=5000)
 
 
 class Citation(BaseModel):
