@@ -62,6 +62,8 @@ Each component has one job and can be tested on its own.
 
 **Comparison questions.** For "compare lecture 2 and lecture 5", the agent searches each lecture separately and combines the evidence.
 
+**Timestamps.** Each citation opens at the line in its passage that best matches the citing sentence. If the match is weak, it opens at the start of the passage.
+
 **Storage.** Render's disk is not permanent, so transcripts, chunks, logs and feedback are stored in Qdrant. A video is fetched and embedded only once.
 
 **Usage limits** (starting values, to adjust after testing)

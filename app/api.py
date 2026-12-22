@@ -12,6 +12,7 @@ from app.indexing import index_video
 from app.limits import DailyLimiter
 from app.links import parse_link
 from app.llm import QuotaError
+from app.pinpoint import pinpoint
 from app.retrieval import retrieve
 from app.store import make_store
 from app.transcripts import TranscriptError, fetch_transcript, parse_pasted, playlist_video_ids
@@ -117,7 +118,7 @@ def ask(body: AskRequest, request: Request):
         raise HTTPException(429, "You have used today's questions. Come back tomorrow.")
     store, start = get_store(), time.time()
     try:
-        result = answer(store, body)
+        result = pinpoint(answer(store, body), store)
     except QuotaError as e:
         raise HTTPException(503, str(e))
     except Exception as e:
