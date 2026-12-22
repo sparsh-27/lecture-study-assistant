@@ -1,0 +1,36 @@
+from pydantic import BaseModel
+
+
+class Segment(BaseModel):
+    text: str
+    start: float | None = None  # seconds; None for pasted text without timestamps
+    end: float | None = None
+
+
+class Chunk(BaseModel):
+    video_id: str
+    index: int
+    text: str
+    start: float | None = None
+    end: float | None = None
+
+
+class Hit(BaseModel):
+    chunk: Chunk
+    score: float
+
+
+class Citation(BaseModel):
+    n: int
+    video_id: str
+    start: float | None
+    end: float | None
+    quote: str
+
+
+class Answer(BaseModel):
+    text: str
+    citations: list[Citation] = []
+    covered: bool = True
+    model: str = ""
+    tokens: int = 0
