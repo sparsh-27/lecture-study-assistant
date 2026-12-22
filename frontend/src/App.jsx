@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+// animated components from https://reactbits.dev (licence in components/reactbits)
+import Aurora from "./components/reactbits/Aurora";
+import BlurText from "./components/reactbits/BlurText";
+import ClickSpark from "./components/reactbits/ClickSpark";
+import ShinyText from "./components/reactbits/ShinyText";
+import SpotlightCard from "./components/reactbits/SpotlightCard";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const SAMPLE = "https://youtu.be/aircAruvnKk";
@@ -52,13 +58,6 @@ const FEATURES = [
   ["globe", "Ask the way you talk", "English, Hindi or Hinglish. Follow-up questions work too."],
   ["shield", "Honest about gaps", "If the lecture does not cover it, you are told so."],
 ];
-
-/* lets each card light up under the cursor */
-const spotlight = (e) => {
-  const box = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--x", `${e.clientX - box.left}px`);
-  e.currentTarget.style.setProperty("--y", `${e.clientY - box.top}px`);
-};
 
 function Preview() {
   const layers = [[40, 80, 120, 160, 200], [70, 120, 170], [70, 120, 170], [95, 145]];
@@ -238,6 +237,10 @@ export default function App() {
   if (videos.length === 0) {
     const trySample = () => { setUrl(SAMPLE); load(SAMPLE); };
     return (
+      <ClickSpark sparkColor="#f4ba6a" sparkSize={11} sparkRadius={22} style={{ height: "auto" }}>
+      <div className="aurora" aria-hidden="true">
+        <Aurora colorStops={["#7a3b1d", "#f4ba6a", "#c2553a"]} amplitude={0.9} blend={0.6} speed={0.6} />
+      </div>
       <div className="landing">
         <header className="topbar">
           <Brand />
@@ -245,8 +248,13 @@ export default function App() {
         </header>
 
         <main className="hero">
-          <p className="eyebrow"><i />Grounded in the lecture, not the internet</p>
-          <h1>Ask your lecture<br /><em>anything.</em></h1>
+          <p className="eyebrow"><i />
+            <ShinyText text="Grounded in the lecture, not the internet" color="#a59d91" shineColor="#fff3dd" speed={3} delay={1} />
+          </p>
+          <div className="headline" role="heading" aria-level="1">
+            <BlurText text="Ask your lecture" delay={110} className="line" />
+            <BlurText text="anything." animateBy="letters" delay={60} className="line accent" />
+          </div>
           <p className="lead">Paste a YouTube lecture and get clear answers, each linked to the
             moment it was said.</p>
           <form onSubmit={(e) => { e.preventDefault(); load(url, pasted); }}>
@@ -276,15 +284,18 @@ export default function App() {
 
         <ul className="features">
           {FEATURES.map(([icon, title, text]) => (
-            <li key={title} onMouseMove={spotlight}>
-              <span className="badge"><Icon name={icon} /></span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+            <li key={title}>
+              <SpotlightCard spotlightColor="#f4ba6a" intensity={0.16} borderGlow={0.8}>
+                <span className="badge"><Icon name={icon} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </SpotlightCard>
             </li>
           ))}
         </ul>
         <footer>{privacy}</footer>
       </div>
+      </ClickSpark>
     );
   }
 
