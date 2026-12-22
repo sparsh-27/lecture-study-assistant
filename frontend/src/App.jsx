@@ -23,6 +23,68 @@ async function call(path, body) {
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const youtubeId = (videoId) => videoId.slice(-11); // pasted transcripts carry a prefix
 
+const PATHS = {
+  play: <path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none" />,
+  send: <path d="M12 19V5M6 11l6-6 6 6" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />,
+  up: <path d="M7 11v9H4v-9zM7 11l4-7c1.7 0 2.5 1.2 2.2 2.8L12.5 10H18a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 16.700 20H7" />,
+  down: <path d="M17 13V4h3v9zM17 13l-4 7c-1.7 0-2.5-1.2-2.2-2.8l.7-3.200H6a2 2 0 0 1-2-2.4l1.300-6A2 2 0 0 1 7.3 4H17" />,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.500V12l3 2" /></>,
+  globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17" /></>,
+  shield: <path d="M12 3.500l7 2.500v5.5c0 4.500-3 7.500-7 9-4-1.5-7-4.5-7-9V6zM9 12l2.200 2.200L15.500 10" />,
+};
+
+function Icon({ name }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[name]}</svg>
+  );
+}
+
+const Brand = () => (
+  <p className="brand"><span className="mark"><Icon name="play" /></span>Lecture Study Assistant</p>
+);
+
+const FEATURES = [
+  ["clock", "Answers you can check", "Citations open the video at the moment the point is made."],
+  ["globe", "Ask the way you talk", "English, Hindi or Hinglish. Follow-up questions work too."],
+  ["shield", "Honest about gaps", "If the lecture does not cover it, you are told so."],
+];
+
+/* lets each card light up under the cursor */
+const spotlight = (e) => {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--x", `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty("--y", `${e.clientY - box.top}px`);
+};
+
+function Preview() {
+  const layers = [[40, 80, 120, 160, 200], [70, 120, 170], [70, 120, 170], [95, 145]];
+  return (
+    <figure className="preview" aria-label="Example of an answer with a timestamp">
+      <div className="window"><i /><i /><i /><span>Example</span></div>
+      <div className="preview-body">
+        <div className="preview-video">
+          <svg viewBox="0 0 320 240" aria-hidden="true">
+            {layers.slice(1).map((layer, l) => layers[l].flatMap((a) => layer.map((b) => (
+              <line key={`${l}-${a}-${b}`} x1={40 + l * 80} y1={a} x2={120 + l * 80} y2={b} />
+            ))))}
+            {layers.map((layer, l) => layer.map((y) => <circle key={`${l}-${y}`} cx={40 + l * 80} cy={y} r="7" />))}
+          </svg>
+          <div className="scrub"><i /><b>17:37</b></div>
+        </div>
+        <div className="preview-chat">
+          <p className="question">What is ReLU?</p>
+          <p>ReLU stands for rectified linear unit. It takes the maximum of zero and the input.<sup className="ref">1</sup></p>
+          <span className="stamp"><span><Icon name="play" /></span>17:37</span>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 /* Turns "[1, 5]" inside an answer into small buttons that jump to the cited moment. */
 function AnswerText({ answer, onPlay }) {
   const byNumber = Object.fromEntries(answer.citations.map((c) => [c.n, c]));
@@ -59,7 +121,7 @@ function Message({ message, onPlay, onFeedback }) {
             <div className="stamps">
               {timed.map((c) => (
                 <button key={c.n} className="stamp" onClick={() => onPlay(c)}>
-                  <span>{c.n}</span> ▶ {clock(c.start)}
+                  <span><Icon name="play" /></span>{clock(c.start)}<em>source {c.n}</em>
                 </button>
               ))}
             </div>
@@ -70,7 +132,7 @@ function Message({ message, onPlay, onFeedback }) {
               <button key={String(helpful)} className={vote === helpful ? "vote on" : "vote"}
                 disabled={vote !== undefined} onClick={() => onFeedback(helpful)}
                 aria-label={helpful ? "Helpful" : "Not helpful"}>
-                {helpful ? "👍" : "👎"}
+                <Icon name={helpful ? "up" : "down"} />
               </button>
             ))}
             {vote !== undefined && <span>Thanks for the feedback.</span>}
@@ -174,41 +236,64 @@ export default function App() {
   );
 
   if (videos.length === 0) {
+    const trySample = () => { setUrl(SAMPLE); load(SAMPLE); };
     return (
-      <main className="landing">
-        <p className="brand">Lecture Study Assistant</p>
-        <h1>Ask your lecture <em>anything.</em></h1>
-        <p className="lead">Paste a YouTube lecture. Get answers in English, Hindi or Hinglish,
-          each linked to the moment it was said.</p>
-        <form onSubmit={(e) => { e.preventDefault(); load(url, pasted); }}>
-          <div className="pill">
-            <input value={url} onChange={(e) => setUrl(e.target.value)} aria-label="YouTube link"
-              placeholder="Paste a YouTube link" required />
-            <button className="primary" disabled={loading}>{loading ? "Loading…" : "Start studying"}</button>
-          </div>
-          <details>
-            <summary>Fetching failed? Paste the transcript</summary>
-            <textarea rows={6} value={pasted} onChange={(e) => setPasted(e.target.value)}
-              aria-label="Transcript" placeholder={"0:05 First line of the transcript\n0:12 Next line"} />
-          </details>
-        </form>
-        {notice}
-        {!loading && (
-          <button className="chip" onClick={() => { setUrl(SAMPLE); load(SAMPLE); }}>
-            Try a sample: how neural networks work →
-          </button>
-        )}
-        {privacy}
-      </main>
+      <div className="landing">
+        <header className="topbar">
+          <Brand />
+          <button className="chip" disabled={loading} onClick={trySample}>Try the sample</button>
+        </header>
+
+        <main className="hero">
+          <p className="eyebrow"><i />Grounded in the lecture, not the internet</p>
+          <h1>Ask your lecture<br /><em>anything.</em></h1>
+          <p className="lead">Paste a YouTube lecture and get clear answers, each linked to the
+            moment it was said.</p>
+          <form onSubmit={(e) => { e.preventDefault(); load(url, pasted); }}>
+            <div className="pill glow">
+              <Icon name="link" />
+              <input value={url} onChange={(e) => setUrl(e.target.value)} aria-label="YouTube link"
+                placeholder="Paste a YouTube link" required />
+              <button className="primary" disabled={loading}>
+                {loading ? "Loading…" : <>Start studying <Icon name="arrow" /></>}
+              </button>
+            </div>
+            <details>
+              <summary>Fetching failed? Paste the transcript</summary>
+              <textarea rows={6} value={pasted} onChange={(e) => setPasted(e.target.value)}
+                aria-label="Transcript" placeholder={"0:05 First line of the transcript\n0:12 Next line"} />
+            </details>
+          </form>
+          {notice}
+          {!loading && (
+            <button className="sample" onClick={trySample}>
+              Try a sample: how neural networks work <Icon name="arrow" />
+            </button>
+          )}
+        </main>
+
+        <Preview />
+
+        <ul className="features">
+          {FEATURES.map(([icon, title, text]) => (
+            <li key={title} onMouseMove={spotlight}>
+              <span className="badge"><Icon name={icon} /></span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <footer>{privacy}</footer>
+      </div>
     );
   }
 
   const isSample = videos.length === 1 && videos[0] === "aircAruvnKk";
   return (
     <div className="workspace">
-      <header>
-        <p className="brand">Lecture Study Assistant</p>
-        <button className="chip" onClick={reset}>New lecture</button>
+      <header className="topbar">
+        <Brand />
+        <button className="chip" onClick={reset}><Icon name="plus" />New lecture</button>
       </header>
 
       <section className="stage" ref={playerBox}>
@@ -231,13 +316,18 @@ export default function App() {
       </section>
 
       <section className="conversation">
+        <div className="panel-head">
+          <span className="live" />
+          <p>Study chat</p>
+          <small>{videos.length > 1 ? `${videos.length} lectures` : "Answers from this lecture only"}</small>
+        </div>
         <div className="turns">
           {chat.length === 0 && (
             <div className="empty">
               <h2>What would you like to understand?</h2>
-              <p>Answers come only from this lecture, with timestamps you can play.</p>
+              <p>Every answer comes with timestamps you can play.</p>
               {isSample && SAMPLE_QUESTIONS.map((q) => (
-                <button key={q} className="chip" onClick={() => ask(q)}>{q}</button>
+                <button key={q} className="suggestion" onClick={() => ask(q)}>{q}<Icon name="arrow" /></button>
               ))}
             </div>
           )}
@@ -249,7 +339,7 @@ export default function App() {
         <form className="composer pill" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
           <input value={question} maxLength={500} onChange={(e) => setQuestion(e.target.value)}
             aria-label="Your question" placeholder="Ask a question" />
-          <button className="primary" disabled={asking || !question.trim()}>Ask</button>
+          <button className="primary send" disabled={asking || !question.trim()} aria-label="Ask"><Icon name="send" /></button>
         </form>
       </section>
     </div>
