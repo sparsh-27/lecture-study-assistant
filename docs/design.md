@@ -126,3 +126,7 @@ These figures come mostly from third-party pages.
 | Render memory | about 512 MB | Use a smaller reranker, or rerank with the model API |
 | Qdrant idle suspension | after 1 week | Schedule a weekly request |
 | Render and Qdrant need no card | yes | Choose another host |
+
+## Whole-lecture questions
+
+Search cannot answer "what is this video about", because nothing specific matches. When the answering model flags such a question, a second check that sees only the question confirms it, and the app then summarises passages taken at even intervals through the lecture. Normal questions still cost one model call; these cost three.

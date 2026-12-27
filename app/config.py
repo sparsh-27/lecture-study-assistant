@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     max_playlist_videos: int = 10
     max_video_seconds: int = 7200
     daily_questions: int = 20
+    overview_passages: int = 12  # how much of a lecture a "what is this about" question reads
 
 
 settings = Settings()

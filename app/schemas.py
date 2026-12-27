@@ -37,5 +37,6 @@ class Answer(BaseModel):
     text: str
     citations: list[Citation] = []
     covered: bool = True
+    overview: bool = False  # question is about the whole lecture
     model: str = ""
     tokens: int = 0

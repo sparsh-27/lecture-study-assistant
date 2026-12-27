@@ -70,6 +70,21 @@ class Store:
                 query=models.FusionQuery(fusion=models.Fusion.RRF), limit=limit)
         return [Hit(chunk=Chunk(**p.payload), score=p.score) for p in r.points]
 
+    def spread(self, video_ids, limit):
+        """Passages taken at even intervals through each lecture, first and last included."""
+        each = max(2, limit // len(video_ids))
+        hits = []
+        for video_id in video_ids:
+            flt = models.Filter(must=[models.FieldCondition(
+                key="video_id", match=models.MatchValue(value=video_id))])
+            points, _ = self.client.scroll("chunks", scroll_filter=flt, limit=1000)
+            chunks = sorted((Chunk(**p.payload) for p in points), key=lambda c: c.index)
+            if len(chunks) > each:
+                step = (len(chunks) - 1) / (each - 1)
+                chunks = [chunks[round(i * step)] for i in range(each)]
+            hits += [Hit(chunk=c, score=0.0) for c in chunks]
+        return hits
+
     def log(self, kind, data):
         self._put("events", str(uuid.uuid4()), {"kind": kind, "time": time.time(), **data})
 

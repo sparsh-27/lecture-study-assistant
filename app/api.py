@@ -6,7 +6,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from app.answering import answer_from_hits
+from app.answering import answer_from_hits, summarise
 from app.config import settings
 from app.followup import standalone
 from app.indexing import index_video
@@ -113,7 +113,13 @@ def job_status(job_id: str):
 def answer(store, body: AskRequest):
     question, tokens = standalone(body.question, body.history)
     result = answer_from_hits(question, retrieve(store, question, body.video_ids))
+    if result.overview:
+        tokens += result.tokens
+        result = summarise(question, store.spread(body.video_ids, settings.overview_passages))
+        result.overview = True
     result.tokens += tokens
+    if not result.covered and len(body.video_ids) == 1:
+        result.text = "This lecture does not cover that."
     return result
 
 
