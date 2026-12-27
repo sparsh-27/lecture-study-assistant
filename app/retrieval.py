@@ -7,6 +7,10 @@ from app.llm import embed_query
 from app.schemas import Hit
 
 
+# all 20 at once needs about 900 MB; two at a time stays near 280 MB, within a free server
+RERANK_BATCH = 2
+
+
 @lru_cache
 def _ranker():
     return Ranker(model_name=settings.rerank_model, cache_dir="models_cache", max_length=512)
@@ -14,7 +18,11 @@ def _ranker():
 
 def _rerank(query, hits):
     passages = [{"id": i, "text": h.chunk.text} for i, h in enumerate(hits)]
-    ranked = _ranker().rerank(RerankRequest(query=query, passages=passages))
+    ranked = []
+    for i in range(0, len(passages), RERANK_BATCH):
+        batch = RerankRequest(query=query, passages=passages[i:i + RERANK_BATCH])
+        ranked += _ranker().rerank(batch)
+    ranked.sort(key=lambda r: r["score"], reverse=True)
     return [Hit(chunk=hits[r["id"]].chunk, score=float(r["score"])) for r in ranked]
 
 

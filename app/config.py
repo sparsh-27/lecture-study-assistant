@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     max_playlist_videos: int = 10
     max_video_seconds: int = 7200
     daily_questions: int = 20
+    daily_questions_total: int = 300  # all visitors together, to protect the free quota
+    daily_new_videos: int = 20  # each new video costs a transcript credit
+    trusted_proxies: int = 0  # proxies in front of the server that add to X-Forwarded-For
     overview_passages: int = 12  # how much of a lecture a "what is this about" question reads
 
 

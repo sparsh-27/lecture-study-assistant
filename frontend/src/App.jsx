@@ -231,7 +231,7 @@ export default function App() {
   );
   const privacy = (
     <p className="privacy">Free AI services process your questions and transcripts, and may use them to improve
-      their products. Do not enter personal details.</p>
+      their products. Your questions, ratings, pasted transcripts and error reports are also saved to improve this app. Do not enter personal details.</p>
   );
 
   if (videos.length === 0) {

@@ -25,6 +25,8 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.allowed_origin],
 jobs: dict[str, dict] = {}
 ask_limit = DailyLimiter(settings.daily_questions)
 index_limit = DailyLimiter(10)
+ask_total = DailyLimiter(settings.daily_questions_total)
+new_video_total = DailyLimiter(settings.daily_new_videos)
 
 
 @lru_cache
@@ -50,22 +52,40 @@ class Feedback(BaseModel):
 
 
 def visitor(request: Request):
-    forwarded = request.headers.get("x-forwarded-for", "")
-    return forwarded.split(",")[0].strip() or request.client.host
+    # visitors can write anything at the start of the header; only entries added by our proxies count
+    hops = settings.trusted_proxies
+    parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    return parts[-hops] if hops and len(parts) >= hops else request.client.host
+
+
+def spend_new_video():
+    if not new_video_total.allow("all"):
+        raise TranscriptError("Today's limit for new videos is reached. Try again tomorrow.")
 
 
 def run_index(job_id, kind, ident, pasted):
     job, store = jobs[job_id], get_store()
     try:
-        ids = [ident] if kind == "video" else playlist_video_ids(ident, settings.max_playlist_videos)
+        if kind == "video":
+            ids = [ident]
+        else:
+            try:
+                spend_new_video()  # listing a playlist also costs a credit
+                ids = playlist_video_ids(ident, settings.max_playlist_videos)
+            except TranscriptError as e:
+                job["status"] = "failed"
+                job["errors"].append(str(e))
+                return
         job["total"] = len(ids)
         for vid in ids:
             try:
                 if pasted:
+                    spend_new_video()
                     # pasted text is unverified, so it gets a private ID and never replaces the shared cache
                     vid = f"p-{job_id[:8]}-{vid}"
                     index_video(store, vid, parse_pasted(pasted), "en")
                 elif not store.has_video(vid):
+                    spend_new_video()
                     segments, lang = fetch_transcript(vid)
                     if (segments[-1].end or 0) > settings.max_video_seconds:
                         raise TranscriptError("Videos longer than 2 hours are not supported.")
@@ -127,6 +147,8 @@ def answer(store, body: AskRequest):
 def ask(body: AskRequest, request: Request):
     if not ask_limit.allow(visitor(request)):
         raise HTTPException(429, "You have used today's questions. Come back tomorrow.")
+    if not ask_total.allow("all"):
+        raise HTTPException(429, "The app has reached today's free limit. Come back tomorrow.")
     store, start = get_store(), time.time()
     try:
         result = pinpoint(answer(store, body), store)

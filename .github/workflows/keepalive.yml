@@ -1,0 +1,12 @@
+# Pings the server so the free database is not suspended for inactivity.
+name: keepalive
+on:
+  schedule:
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    if: vars.HEALTH_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 5 --retry-delay 30 --retry-all-errors "${{ vars.HEALTH_URL }}"
