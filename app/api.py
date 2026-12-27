@@ -158,7 +158,9 @@ def ask(body: AskRequest, request: Request):
         store.log("error", {"where": "ask", "detail": repr(e)})
         raise HTTPException(500, "Something went wrong. Please try again.")
     store.log("ask", {"question": body.question, "covered": result.covered, "model": result.model,
-                      "tokens": result.tokens, "seconds": time.time() - start})
+                      "tokens": result.tokens, "seconds": time.time() - start,
+                      # how many proxies added an address (not the addresses), to set TRUSTED_PROXIES
+                      "forwarded": len([p for p in request.headers.get("x-forwarded-for", "").split(",") if p])})
     return result
 
 
