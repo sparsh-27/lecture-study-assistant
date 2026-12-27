@@ -1,0 +1,50 @@
+{"question": "how many neurons are in the input layer and why that number?", "type": "english", "video_id": "aircAruvnKk", "start": "2:28", "end": "3:14"}
+{"question": "what does a neuron's activation mean?", "type": "english", "video_id": "aircAruvnKk", "start": "2:28", "end": "4:03"}
+{"question": "why do we expect the hidden layers to help in recognising digits?", "type": "english", "video_id": "aircAruvnKk", "start": "5:36", "end": "7:08"}
+{"question": "what is the job of the sigmoid function?", "type": "english", "video_id": "aircAruvnKk", "start": "10:18", "end": "11:06"}
+{"question": "how many weights and biases does this network have in total?", "type": "english", "video_id": "aircAruvnKk", "start": "11:54", "end": "12:42"}
+{"question": "how is the cost of one training example calculated?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "2:48", "end": "4:56"}
+{"question": "why does a smaller slope automatically give smaller steps?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "5:54", "end": "6:55"}
+{"question": "what does the gradient of a function tell you?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "6:55", "end": "7:47"}
+{"question": "how accurate is the plain network on images it has never seen?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "12:42", "end": "13:36"}
+{"question": "what happens if you give the trained network a random noise image?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "14:42", "end": "15:38"}
+{"question": "what happened when the labels of the training data were shuffled?", "type": "english", "video_id": "IHZwWFHWa-w", "start": "17:31", "end": "19:08"}
+{"question": "which three things can be changed to increase a neuron's activation?", "type": "english", "video_id": "Ilg3gGewQ5U", "start": "4:04", "end": "5:38"}
+{"question": "what does neurons that fire together wire together refer to?", "type": "english", "video_id": "Ilg3gGewQ5U", "start": "5:38", "end": "6:25"}
+{"question": "why are mini-batches used instead of the whole dataset?", "type": "english", "video_id": "Ilg3gGewQ5U", "start": "8:49", "end": "10:25"}
+{"question": "what is the derivative of the cost with respect to the last activation?", "type": "english", "video_id": "tIeHLnjs5U8", "start": "3:50", "end": "4:37"}
+{"question": "what changes in the calculus when a layer has more than one neuron?", "type": "english", "video_id": "tIeHLnjs5U8", "start": "8:28", "end": "9:15"}
+{"question": "what do the letters in GPT stand for?", "type": "english", "video_id": "wjZofJX0v4M", "start": "0:00", "end": "0:54"}
+{"question": "what does the temperature setting change in the model's output?", "type": "english", "video_id": "wjZofJX0v4M", "start": "23:46", "end": "25:19"}
+{"question": "why are later words not allowed to affect earlier words?", "type": "english", "video_id": "eMlx5fFNoYc", "start": "11:42", "end": "12:31"}
+{"question": "how many attention heads does GPT-3 use in one block?", "type": "english", "video_id": "eMlx5fFNoYc", "start": "20:19", "end": "21:05"}
+{"question": "bias ka kya kaam hota hai?", "type": "hindi", "video_id": "aircAruvnKk", "start": "10:18", "end": "11:54"}
+{"question": "ReLU kya hai aur sigmoid ki jagah kyun use hota hai?", "type": "hindi", "video_id": "aircAruvnKk", "start": "17:23", "end": "18:25"}
+{"question": "gradient descent kya hota hai?", "type": "hindi", "video_id": "IHZwWFHWa-w", "start": "9:50", "end": "10:40"}
+{"question": "network ke weights shuru mein kaise set karte hain?", "type": "hindi", "video_id": "IHZwWFHWa-w", "start": "2:48", "end": "3:56"}
+{"question": "backpropagation karta kya hai?", "type": "hindi", "video_id": "Ilg3gGewQ5U", "start": "10:25", "end": "11:14"}
+{"question": "stochastic gradient descent kya hai?", "type": "hindi", "video_id": "Ilg3gGewQ5U", "start": "8:49", "end": "11:14"}
+{"question": "chain rule ka yahan kya use hai?", "type": "hindi", "video_id": "tIeHLnjs5U8", "start": "3:04", "end": "3:50"}
+{"question": "token kya hota hai?", "type": "hindi", "video_id": "wjZofJX0v4M", "start": "2:35", "end": "3:26"}
+{"question": "softmax function kya karta hai?", "type": "hindi", "video_id": "wjZofJX0v4M", "start": "22:06", "end": "23:46"}
+{"question": "masking kyun karte hain attention mein?", "type": "hindi", "video_id": "eMlx5fFNoYc", "start": "11:42", "end": "12:31"}
+{"question": "how is a query vector different from a key vector?", "type": "comparison", "video_id": "eMlx5fFNoYc", "start": "6:18", "end": "8:37"}
+{"question": "what is the difference between self-attention and cross-attention?", "type": "comparison", "video_id": "eMlx5fFNoYc", "start": "17:58", "end": "19:32"}
+{"question": "how is the embedding matrix different from the unembedding matrix?", "type": "comparison", "video_id": "wjZofJX0v4M", "start": "20:25", "end": "22:55"}
+{"question": "how do artificial neurons differ from biological ones in their activations?", "type": "comparison", "video_id": "IHZwWFHWa-w", "start": "9:50", "end": "10:40"}
+{"question": "how many dimensions do they have in GPT-3?", "type": "followup", "video_id": "wjZofJX0v4M", "start": "13:39", "end": "14:28", "history": [{"question": "what are word embeddings?", "answer": "Each word is turned into a vector, a point in a high dimensional space [1]."}]}
+{"question": "why is it divided by a square root?", "type": "followup", "video_id": "eMlx5fFNoYc", "start": "10:10", "end": "10:57", "history": [{"question": "how is the attention pattern computed?", "answer": "Take dot products of keys and queries, then apply softmax to each column [1]."}]}
+{"question": "where does the backwards part come in?", "type": "followup", "video_id": "Ilg3gGewQ5U", "start": "8:01", "end": "8:49", "history": [{"question": "what should happen to the second to last layer?", "answer": "The wishes of all output neurons are added together [1]."}]}
+{"question": "how does a convolutional layer work?", "type": "unanswerable"}
+{"question": "what is dropout and when should I use it?", "type": "unanswerable"}
+{"question": "how does the Adam optimizer work?", "type": "unanswerable"}
+{"question": "what is an LSTM?", "type": "unanswerable"}
+{"question": "how do I write this network in PyTorch?", "type": "unanswerable"}
+{"question": "random forest kaise kaam karta hai?", "type": "unanswerable"}
+{"question": "what is the exact formula for positional encoding?", "type": "unanswerable"}
+{"question": "who won the 2022 football world cup?", "type": "unanswerable"}
+{"question": "what is this video about?", "type": "overview", "video_id": "IHZwWFHWa-w"}
+{"question": "summarise this lecture", "type": "overview", "video_id": "Ilg3gGewQ5U"}
+{"question": "is video mein kya sikhaya gaya hai?", "type": "overview", "video_id": "tIeHLnjs5U8"}
+{"question": "what are the main points of this video?", "type": "overview", "video_id": "wjZofJX0v4M"}
+{"question": "iss lecture ka short summary do", "type": "overview", "video_id": "eMlx5fFNoYc"}
