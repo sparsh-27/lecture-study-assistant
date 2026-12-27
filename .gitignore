@@ -4,3 +4,4 @@ __pycache__/
 models_cache/
 node_modules/
 frontend/dist/
+eval/runs/
