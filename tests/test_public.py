@@ -82,3 +82,22 @@ def test_reranker_scores_a_few_passages_at_a_time(monkeypatch):
     assert max(sizes) <= 2 and sum(sizes) == 20
     assert [h.score for h in ranked] == sorted((h.score for h in ranked), reverse=True)
     assert all(h.chunk.text == str(int(h.score)) for h in ranked)
+
+
+def test_reranker_runs_on_one_thread(monkeypatch, tmp_path):
+    from app import retrieval
+
+    made = []
+
+    class Fake:
+        def __init__(self, **kwargs):
+            self.model_dir = tmp_path
+
+    monkeypatch.setattr(retrieval, "Ranker", Fake)
+    monkeypatch.setattr(retrieval.ort, "InferenceSession", lambda path, sess_options: made.append(sess_options))
+    retrieval._ranker.cache_clear()
+    try:
+        retrieval._ranker()
+    finally:
+        retrieval._ranker.cache_clear()
+    assert made[0].intra_op_num_threads == 1

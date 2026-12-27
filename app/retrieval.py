@@ -1,6 +1,8 @@
 from functools import lru_cache
 
+import onnxruntime as ort
 from flashrank import Ranker, RerankRequest
+from flashrank.Config import model_file_map
 
 from app.config import settings
 from app.llm import embed_query
@@ -13,7 +15,14 @@ RERANK_BATCH = 2
 
 @lru_cache
 def _ranker():
-    return Ranker(model_name=settings.rerank_model, cache_dir="models_cache", max_length=512)
+    ranker = Ranker(model_name=settings.rerank_model, cache_dir="models_cache", max_length=512)
+    # by default there is one thread per core of the host; on a shared free server with a
+    # fraction of one CPU those threads fight each other and a question takes over a minute
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    ranker.session = ort.InferenceSession(str(ranker.model_dir / model_file_map[settings.rerank_model]),
+                                          sess_options=options)
+    return ranker
 
 
 def _rerank(query, hits):

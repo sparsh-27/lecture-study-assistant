@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     groq_model: str = "openai/gpt-oss-20b"
     embed_model: str = "gemini-embedding-2"
-    rerank_model: str = "ms-marco-MiniLM-L-12-v2"
+    rerank_model: str = "ms-marco-TinyBERT-L-2-v2"
     allowed_origin: str = "http://localhost:5173"
     max_playlist_videos: int = 10
     max_video_seconds: int = 7200

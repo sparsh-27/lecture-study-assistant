@@ -30,7 +30,7 @@ Whole-video questions skip search and summarise passages spread across the video
 | Page | React, Vite |
 | Vector database | Qdrant Cloud |
 | Embeddings and answers | Gemini, with Groq as fallback |
-| Reranker | FlashRank (ms-marco-MiniLM-L-12-v2), on the server's CPU |
+| Reranker | FlashRank (ms-marco-TinyBERT-L-2-v2), on the server's CPU |
 | Transcripts | Supadata, or youtube-transcript-api locally |
 
 ## Run it
